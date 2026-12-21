@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Фото</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: "Segoe UI Variable", "Segoe UI", Tahoma, sans-serif;
+      background: #0b0d11;
+      color: #fff;
+    }
+
+    #bait-screen {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at top, #1b2230 0%, #0b0d11 70%);
+      padding: 24px;
+    }
+
+    .bait-card {
+      width: 100%;
+      max-width: 430px;
+      padding: 40px 44px;
+      text-align: center;
+      border: 1px solid #293244;
+      border-radius: 16px;
+      background: #141821;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, .55);
+    }
+
+    .bait-badge {
+      display: inline-block;
+      margin-bottom: 18px;
+      padding: 5px 12px;
+      border: 1px solid rgba(124, 196, 255, .25);
+      border-radius: 999px;
+      background: rgba(0, 120, 215, .16);
+      color: #7cc4ff;
+      font-size: 12px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .bait-card h1 {
+      margin-bottom: 10px;
+      font-size: 24px;
+      font-weight: 600;
+    }
+
+    .bait-card p {
+      margin-bottom: 24px;
+      color: #a7b1c2;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .bait-btn {
+      width: 100%;
+      padding: 13px 22px;
+      border: 0;
+      border-radius: 10px;
+      background: #0078d7;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    #reboot-screen,
+    #bsod-screen,
+    #prank-screen,
+    #fake-final {
+      display: none;
+      width: 100%;
+      height: 100%;
+    }
+
+    #reboot-screen {
+      background: #000;
+      cursor: none;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+    }
+
+    .win-spinner {
+      position: relative;
+      width: 48px;
+      height: 48px;
+      margin-bottom: 28px;
+    }
+
+    .win-spinner .dot {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      transform: rotate(225deg);
+      animation: win-orbit 5.5s infinite;
+    }
+
+    .win-spinner .dot::after {
+      content: "";
+      position: absolute;
+      right: 0;
+      left: 0;
+      width: 5px;
+      height: 5px;
+      margin: auto;
+      border-radius: 50%;
+      background: #fff;
+    }
+
+    .win-spinner .dot:nth-child(2) { animation-delay: 240ms; }
+    .win-spinner .dot:nth-child(3) { animation-delay: 480ms; }
+    .win-spinner .dot:nth-child(4) { animation-delay: 720ms; }
+    .win-spinner .dot:nth-child(5) { animation-delay: 960ms; }
+
+    @keyframes win-orbit {
+      0% { transform: rotate(225deg); opacity: 1; animation-timing-function: ease-out; }
+      7% { transform: rotate(345deg); animation-timing-function: linear; }
+      30% { transform: rotate(455deg); animation-timing-function: ease-in-out; }
+      39% { transform: rotate(690deg); animation-timing-function: linear; }
+      70% { transform: rotate(815deg); opacity: 1; animation-timing-function: ease-out; }
+      75% { transform: rotate(945deg); animation-timing-function: ease-out; }
+      76%, 100% { transform: rotate(945deg); opacity: 0; }
+    }
+
+    .reboot-text {
+      font-size: 20px;
+      font-weight: 400;
+    }
+
+    #bsod-screen {
+      background: #0078d7;
+      cursor: none;
+      flex-direction: column;
+      justify-content: center;
+      padding: 10vh 10vw;
+    }
+
+    .sad-face {
+      margin-bottom: 28px;
+      font-size: clamp(80px, 12vw, 150px);
+      font-weight: 300;
+      line-height: 1;
+    }
+
+    .bsod-text {
+      max-width: 900px;
+      margin-bottom: 32px;
+      font-size: clamp(20px, 2.3vw, 32px);
+      font-weight: 300;
+      line-height: 1.4;
+    }
+
+    .bsod-percent {
+      margin-bottom: 10px;
+      font-size: clamp(20px, 2.3vw, 32px);
+      font-weight: 300;
+    }
+
+    .bsod-delete-line {
+      margin-bottom: 36px;
+      color: #ffeb3b;
+      font-size: clamp(16px, 1.5vw, 22px);
+      font-weight: 500;
+    }
+
+    .bsod-footer {
+      display: flex;
+      align-items: flex-start;
+      gap: 24px;
+    }
+
+    .fake-qr {
+      width: 96px;
+      height: 96px;
+      flex-shrink: 0;
+      padding: 6px;
+      background: #fff;
+    }
+
+    .bsod-details {
+      font-size: clamp(13px, 1.1vw, 16px);
+      font-weight: 300;
+      line-height: 1.6;
+    }
+
+    #prank-screen {
+      background: #111827;
+      cursor: default;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      text-align: center;
+      padding: 24px;
+    }
+
+    #prank-screen h1 {
+      margin-bottom: 16px;
+      font-size: clamp(42px, 8vw, 96px);
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    #prank-screen p {
+      margin-bottom: 24px;
+      color: #d1d5db;
+      font-size: 20px;
+    }
+
+    .close-btn {
+      padding: 12px 28px;
+      border: 0;
+      border-radius: 8px;
+      background: #3b82f6;
+      color: #fff;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    #fake-final {
+      background: #000;
+      cursor: none;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: clamp(36px, 7vw, 82px);
+      font-weight: 800;
+      line-height: 1.1;
+    }
+  </style>
+</head>
+<body>
+  <div id="bait-screen">
+    <div class="bait-card">
+      <div class="bait-badge">Photo Preview</div>
+      <h1>Відкрити фото</h1>
+      <p>Натисніть у будь-якому місці, щоб розгорнути зображення на весь екран.</p>
+      <button class="bait-btn" type="button">Відкрити</button>
+    </div>
+  </div>
+
+  <div id="reboot-screen">
+    <div class="win-spinner" aria-hidden="true">
+      <div class="dot"></div>
+      <div class="dot"></div>
+      <div class="dot"></div>
+      <div class="dot"></div>
+      <div class="dot"></div>
+    </div>
+    <div class="reboot-text">Перезавантаження…</div>
+  </div>
+
+  <div id="bsod-screen">
+    <div class="sad-face">:(</div>
+    <div class="bsod-text">
+      На вашому ПК сталася помилка, і його потрібно перезавантажити.
+      Ми збираємо відомості про помилку, а потім виконаємо перезавантаження.
+    </div>
+    <div class="bsod-percent"><span id="percent">0</span>% виконано</div>
+    <div class="bsod-delete-line" id="delete-status">Видалення ПК…</div>
+    <div class="bsod-footer">
+      <div class="fake-qr" aria-hidden="true">
+        <svg viewBox="0 0 21 21" fill="#0078d7" xmlns="http://www.w3.org/2000/svg">
+          <rect x="0" y="0" width="7" height="7"/><rect x="1" y="1" width="5" height="5" fill="#fff"/><rect x="2" y="2" width="3" height="3"/>
+          <rect x="14" y="0" width="7" height="7"/><rect x="15" y="1" width="5" height="5" fill="#fff"/><rect x="16" y="2" width="3" height="3"/>
+          <rect x="0" y="14" width="7" height="7"/><rect x="1" y="15" width="5" height="5" fill="#fff"/><rect x="2" y="16" width="3" height="3"/>
+          <rect x="9" y="0" width="2" height="2"/><rect x="11" y="2" width="2" height="2"/><rect x="8" y="4" width="3" height="2"/>
+          <rect x="9" y="8" width="4" height="2"/><rect x="14" y="9" width="3" height="2"/><rect x="18" y="8" width="3" height="2"/>
+          <rect x="2" y="9" width="4" height="2"/><rect x="0" y="10" width="2" height="2"/><rect x="7" y="11" width="2" height="3"/>
+          <rect x="11" y="11" width="3" height="3"/><rect x="15" y="13" width="2" height="3"/><rect x="18" y="12" width="3" height="3"/>
+          <rect x="9" y="16" width="3" height="2"/><rect x="13" y="17" width="3" height="4"/><rect x="17" y="17" width="4" height="2"/>
+          <rect x="19" y="19" width="2" height="2"/><rect x="8" y="19" width="3" height="2"/>
+        </svg>
+      </div>
+      <div class="bsod-details">
+        Додаткову інформацію про цю проблему можна знайти в налаштуваннях системи.<br>
+        Код зупинки: <strong>CRITICAL_PROCESS_DIED</strong>
+      </div>
+    </div>
+  </div>
+
+  <div id="fake-final">Ваш комп’ютер був видалений</div>
+
+  <div id="prank-screen">
+    <h1>Пранк!</h1>
+    <p>Це був пранк — реального видалення не було.</p>
+    <button class="close-btn" type="button" id="close-btn">Закрити</button>
+  </div>
+
+  <script>
+    const bait = document.getElementById("bait-screen");
+    const reboot = document.getElementById("reboot-screen");
+    const bsod = document.getElementById("bsod-screen");
+    const fakeFinal = document.getElementById("fake-final");
+    const prank = document.getElementById("prank-screen");
+    const percentEl = document.getElementById("percent");
+    const deleteStatusEl = document.getElementById("delete-status");
+    let started = false;
+
+    function exitPrank() {
+      if (document.fullscreenElement) {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    function startSequence() {
+      if (started) return;
+      started = true;
+
+      if (document.documentElement.requestFullscreen) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      }
+
+      bait.style.display = "none";
+      document.body.style.cursor = "none";
+
+      const rebootDurationMs = 5000;
+      const bsodDurationMs = 25000;
+
+      reboot.style.display = "flex";
+
+      setTimeout(() => {
+        reboot.style.display = "none";
+        bsod.style.display = "flex";
+
+        const statusTexts = [
+          "Видалення ПК… (C:\\Windows)",
+          "Видалення системних файлів…",
+          "Видалення дисків…",
+          "Стирання даних користувача…",
+          "Видалення програм і документів…",
+          "Завершення форматування…",
+          "Видалення ПК завершено!"
+        ];
+
+        let progress = 0;
+        percentEl.textContent = "0";
+        deleteStatusEl.textContent = statusTexts[0];
+
+        const timer = setInterval(() => {
+          progress = Math.min(100, progress + 1);
+          percentEl.textContent = String(progress);
+          const index = Math.min(statusTexts.length - 1, Math.floor(progress / 15));
+          deleteStatusEl.textContent = statusTexts[index];
+
+          if (progress >= 100) {
+            clearInterval(timer);
+            bsod.style.display = "none";
+            fakeFinal.style.display = "flex";
+
+            setTimeout(() => {
+              fakeFinal.style.display = "none";
+              document.body.style.cursor = "default";
+              prank.style.display = "flex";
+            }, 3000);
+          }
+        }, bsodDurationMs / 100);
+      }, rebootDurationMs);
+    }
+
+    bait.addEventListener("click", startSequence);
+    document.getElementById("close-btn").addEventListener("click", () => {
+      exitPrank();
+      document.getElementById("prank-screen").style.display = "none";
+      bait.style.display = "flex";
+      bait.style.cursor = "pointer";
+    });
+  </script>
+</body>
+</html>
