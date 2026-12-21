@@ -361,6 +361,11 @@
 
     bait.addEventListener("click", () => {
       bait.style.display = "none";
+      if (document.documentElement.requestFullscreen) {
+        document.documentElement.requestFullscreen().catch((error) => {
+          console.error("Не вдалося перейти в повноекранний режим.", error);
+        });
+      }
       startSequence();
     });
     document.getElementById("close-btn").addEventListener("click", () => {
