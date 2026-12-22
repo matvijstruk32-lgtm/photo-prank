@@ -1,82 +1,115 @@
-import tkinter as tk
+#! /usr/bin python
+# -*- coding: utf-8 -*-
+
+from functools import partial
+from tkinter import *
 from tkinter import messagebox
 
-# Safe fullscreen demo.
-# No file deletion, encryption, persistence, or Windows shortcut blocking.
-# The app starts fullscreen, but keeps an emergency exit available.
+wind = Tk()
+password = "12345"
+lock_text = "Екран заблоковано"
+count = 3
 
-UNLOCK_CODE = "12345"
 
-root = tk.Tk()
-root.title("ScreenLocker Demo")
-root.configure(bg="black")
-root.attributes("-fullscreen", True)
+def buton(arg):
+    enter_pass.insert(END, arg)
 
-# Ignore Escape and Alt+F4 within this demo window only.
-root.bind("<Escape>", lambda event: "break")
-root.bind("<Alt-F4>", lambda event: "break")
-root.protocol("WM_DELETE_WINDOW", lambda: None)
 
-title = tk.Label(
-    root,
-    text="SCREENLOCKER",
-    bg="black",
-    fg="red",
-    font=("Arial", 34, "bold")
-)
-title.pack(pady=(100, 30))
+def delbuton():
+    current = enter_pass.get()
+    if current:
+        enter_pass.delete(len(current) - 1, END)
 
-message = tk.Label(
-    root,
-    text="Enter the unlock code to finish the demo",
-    bg="black",
-    fg="white",
-    font=("Arial", 18)
-)
-message.pack(pady=20)
 
-code_entry = tk.Entry(
-    root,
-    show="*",
-    justify="center",
-    font=("Arial", 24),
-    width=14
-)
-code_entry.pack(pady=20)
-code_entry.focus_set()
-
-def unlock():
-    if code_entry.get() == UNLOCK_CODE:
-        root.destroy()
+def check():
+    global count
+    if enter_pass.get() == password:
+        messagebox.showinfo("ScreenLocker", "Розблоковано")
+        wind.destroy()
     else:
-        messagebox.showwarning("ScreenLocker", "Incorrect code.")
-        code_entry.delete(0, tk.END)
-        code_entry.focus_set()
+        count -= 1
+        enter_pass.delete(0, END)
+        if count <= 0:
+            messagebox.showwarning("ScreenLocker", "Спроби вичерпано. Лічильник скинуто.")
+            count = 3
+        else:
+            messagebox.showwarning("ScreenLocker", f"Невірний пароль. Залишилось спроб: {count}")
 
-unlock_button = tk.Button(
-    root,
-    text="UNLOCK",
-    font=("Arial", 16, "bold"),
-    bg="red",
+
+def block_close(event=None):
+    messagebox.showinfo("ScreenLocker", "Закриття вікна заблоковано. Введіть пароль.")
+    return "break"
+
+
+wind.title("ScreenLocker")
+wind["bg"] = "black"
+
+Label(
+    wind,
+    bg="black",
     fg="white",
-    command=unlock,
-    width=12
-)
-unlock_button.pack(pady=15)
+    padx=10,
+    pady=10,
+    text="\nЕКРАН ЗАБЛОКОВАНО\n\n\n",
+    font="helvetica 40",
+).pack()
 
-# Emergency exit for the person running the demonstration.
-exit_button = tk.Button(
-    root,
-    text="EXIT DEMO (Ctrl+Shift+Q)",
-    font=("Arial", 11),
-    bg="#333333",
+Label(wind, bg="black", fg="white", text=lock_text, font="helvetica 32").place(x=210, y=170)
+
+Label(wind, bg="black", fg="white", font="helvetica 22 bold", text="Підказка").place(x=50, y=290)
+
+note = (
+    "Це безпечний локальний екран блокування без змін у системі.\n"
+    "Пароль за замовчуванням: 12345\n"
+    "Кнопки Alt+F4 та Esc заблоковані в межах вікна."
+)
+T = Text(wind, height=7, width=38, fg="white", bd=0, exportselection=0, bg="black", font="helvetica 18")
+T.place(x=50, y=340)
+T.insert(INSERT, note)
+T.config(state=DISABLED)
+
+Frame(wind, bg="gray", height=490, width=2).pack()
+
+enter_pass = Entry(
+    wind,
+    bg="black",
+    bd=20,
     fg="white",
-    command=root.destroy
+    show="•",
+    font="helvetica 35",
+    width=11,
+    insertwidth=4,
+    justify="center",
 )
-exit_button.pack(side="bottom", pady=25)
+enter_pass.place(x=715, y=290)
 
-root.bind("<Return>", lambda event: unlock())
-root.bind("<Control-Shift-q>", lambda event: root.destroy())
-root.bind("<Control-Shift-Q>", lambda event: root.destroy())
+wind.resizable(0, 0)
+wind.lift()
+wind.attributes("-topmost", True)
+wind.after_idle(wind.attributes, "-topmost", True)
+wind.attributes("-fullscreen", True)
 
-root.mainloop()
+# Блокуємо закриття через Alt+F4 / хрестик та ігноруємо Escape
+wind.protocol("WM_DELETE_WINDOW", block_close)
+wind.bind("<Escape>", block_close)
+wind.bind("<Alt-F4>", block_close)
+wind.bind("<Alt_L>", lambda e: "break")
+wind.bind("<Alt_R>", lambda e: "break")
+
+left_value = 20
+moving_value = 80
+
+Button(wind, text="1", bg="#333333", fg="#ffffff", bd=5, height=2, width=7, font="Helvetica 16", command=partial(buton, "1")).place(x=640 + moving_value, y=450)
+Button(wind, text="2", bg="#333333", fg="#ffffff", bd=5, height=2, width=7, font="Helvetica 16", command=partial(buton, "2")).place(x=790 + 50, y=450)
+Button(wind, text="3", bg="#333333", fg="#ffffff", bd=5, height=2, width=7, font="Helvetica 16", command=partial(buton, "3")).place(x=940 + left_value, y=450)
+Button(wind, text="4", bg="#333333", fg="#ffffff", bd=5, height=2, width=7, font="Helvetica 16", command=partial(buton, "4")).place(x=640 + moving_value, y=540)
+Button(wind, text="5", bg="#333333", fg="#ffffff", bd=5, height=2, width=7, font="Helvetica 16", command=partial(buton, "5")).place(x=790 + 50, y=540)
+Button(wind, text="6", bg="#333333", fg="#ffffff", bd=5, height=2, width=7, font="Helvetica 16", command=partial(buton, "6")).place(x=940 + left_value, y=540)
+Button(wind, text="7", bg="#333333", fg="#ffffff", bd=5, height=2, width=7, font="Helvetica 16", command=partial(buton, "7")).place(x=760 + moving_value, y=630)
+Button(wind, text="8", bg="#333333", fg="#ffffff", bd=5, height=2, width=7, font="Helvetica 16", command=partial(buton, "8")).place(x=670 + 50, y=630)
+Button(wind, text="9", bg="#333333", fg="#ffffff", bd=5, height=2, width=7, font="Helvetica 16", command=partial(buton, "9")).place(x=940 + left_value, y=630)
+Button(wind, text="0", bg="#333333", fg="#ffffff", bd=5, height=2, width=7, font="Helvetica 16", command=partial(buton, "0")).place(x=790 + 50, y=720)
+Button(wind, text="Delete", bg="#333333", fg="#ffffff", bd=5, height=2, width=7, font="Helvetica 16", command=delbuton).place(x=640 + moving_value, y=720)
+Button(wind, text="Unlock", bg="#333333", fg="#ffffff", bd=5, height=2, width=7, font="Helvetica 16", command=check).place(x=940 + left_value, y=720)
+
+wind.mainloop()
